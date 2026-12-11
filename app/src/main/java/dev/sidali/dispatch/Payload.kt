@@ -15,6 +15,8 @@ data class Payload(
     val text: String?,
     val subject: String?,
     val uris: List<Uri>,
+    /** The share pointed at a file:// path or at Dispatch's own files: it is refused as a whole. */
+    val refused: Boolean = false,
 ) {
     val isEmpty get() = text.isNullOrBlank() && uris.isEmpty()
     val isLink get() = uris.isEmpty() && text != null && Links.isLink(text)
@@ -36,7 +38,23 @@ data class Payload(
             if (clip != null) for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let { uris += it }
             val clipText = if (text == null && uris.isEmpty() && clip != null && clip.itemCount > 0) clip.getItemAt(0).text?.toString() else null
             val type = intent.type ?: if (uris.isEmpty()) "text/plain" else "*/*"
-            return Payload(action, type, text ?: clipText, intent.getStringExtra(Intent.EXTRA_SUBJECT), uris.toList())
+            // A share is forwarded as is, with read access passed on: one bad URI anywhere (stream,
+            // ClipData or data) refuses the whole share rather than forwarding part of it.
+            val refused = (uris + listOfNotNull(intent.data)).any { !isAccepted(it.scheme, it.authority) }
+            return Payload(action, type, text ?: clipText, intent.getStringExtra(Intent.EXTRA_SUBJECT), uris.filter { isAccepted(it.scheme, it.authority) }, refused)
+        }
+
+        /**
+         * Only content:// URIs from other apps' providers. A file:// URI could name Dispatch's private
+         * files (file:///data/data/dev.sidali.dispatch/...), and Dispatch's own provider would let a
+         * share read or pass on the copies it keeps. Android routes "0@authority" (a user id before
+         * the authority) to the same provider, so the user id and port are ignored when comparing.
+         */
+        fun isAccepted(scheme: String?, authority: String?): Boolean {
+            if (!scheme.equals("content", ignoreCase = true)) return false
+            val host = authority?.substringAfterLast('@')?.substringBefore(':')?.trim()
+            if (host.isNullOrEmpty()) return false
+            return !host.equals(Clips.AUTHORITY, ignoreCase = true)
         }
 
         @Suppress("DEPRECATION")

@@ -66,6 +66,7 @@
     <string name="share_empty_favorites">Pin the apps you use from the list below. They stay here, in your order.</string>
     <string name="share_hint">Touch and hold an app to move it.</string>
     <string name="nothing_to_share">Nothing to share</string>
+    <string name="share_refused">This share points to a file Dispatch can\'t pass on</string>
     <string name="no_targets">No app on this phone can receive this.</string>
     <string name="kind_link">Link</string>
     <string name="kind_text">Text</string>

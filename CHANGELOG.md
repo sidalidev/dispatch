@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Dispatch refuses a share that points to a file path (file://) or to its own private copies, instead of reading it or passing it on. A malicious app could otherwise use Dispatch to read or hand out the images you copied. Normal shares from your apps are not affected.
+
 ## 0.4.0
 
 - Dispatch has its own color now: lavender, the same on the icon and in the app, in light and dark. It no longer takes its palette from the wallpaper. Pages are cream in light and pine night in dark, the family colors of sidali.dev apps.

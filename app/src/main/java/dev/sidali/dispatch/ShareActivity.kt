@@ -102,6 +102,10 @@ class ShareActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val payload = Payload.from(intent)
+        if (payload.refused) {
+            Toast.makeText(this, R.string.share_refused, Toast.LENGTH_SHORT).show()
+            finish(); return
+        }
         if (payload.isEmpty) {
             Toast.makeText(this, R.string.nothing_to_share, Toast.LENGTH_SHORT).show()
             finish(); return

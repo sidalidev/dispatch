@@ -1,0 +1,1 @@
+Dispatch refuses a share that points to a file path or to its own private copies, instead of reading it or passing it on. Normal shares are not affected.

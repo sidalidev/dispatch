@@ -81,6 +81,8 @@ object Targets {
      */
     fun launch(act: Activity, shared: Intent, key: String): Boolean {
         val cn = ComponentName.unflattenFromString(key) ?: return false
+        // Never pass on access to a file:// path or to Dispatch's own files.
+        if (Payload.from(shared).refused) return false
         val grants = shared.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         val out = Intent(shared).apply {
             component = cn; `package` = null; selector = null
